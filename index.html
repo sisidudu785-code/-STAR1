@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary: #820080;
+        --primary-light: #b34db3;
+        --primary-bg: rgba(130, 0, 128, 0.05);
+        --border-purple: rgba(130, 0, 128, 0.3);
+        --bg-light: #ffffff;
+        --text: #1a1a2e;
+        --text-muted: rgba(26, 26, 46, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: var(--bg-light);
+        color: var(--text);
+        line-height: 1.6;
+        padding: 40px 20px;
+    }
+
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .star-title {
+        text-align: center;
+        font-size: 1.9rem; /* Увеличено с 1.8rem */
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 30px;
+        letter-spacing: 8px;
+    }
+
+    .star-title::before {
+        content: '★ ';
+        color: var(--primary);
+    }
+
+    .star-title::after {
+        content: ' ★';
+        color: var(--primary);
+    }
+
+    /* Main cards row */
+    .cards-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    /* Bonus divider */
+    .bonus-divider {
+        text-align: center;
+        margin: 30px 0;
+        position: relative;
+    }
+
+    .bonus-divider::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--border-purple), transparent);
+    }
+
+    .bonus-text {
+        background: white;
+        display: inline-block;
+        padding: 8px 25px;
+        position: relative;
+        color: var(--primary);
+        font-size: 1.2rem; /* Увеличено с 1.1rem */
+        font-weight: 600;
+    }
+
+    /* Flip Card Container */
+    .flip-card {
+        background-color: transparent;
+        height: 280px;
+        perspective: 1000px;
+        cursor: pointer;
+    }
+
+    .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+        transform: rotateX(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+        border: 2px solid var(--border-purple);
+        border-radius: 16px;
+        padding: 25px 20px;
+        background: var(--primary-bg);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(130, 0, 128, 0.1);
+    }
+
+    .flip-card-back {
+        transform: rotateX(180deg);
+        background: white;
+        border-color: var(--primary);
+    }
+
+    .card-letter {
+        font-size: 3.6rem; /* Увеличено с 3.5rem */
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 10px;
+        line-height: 1;
+    }
+
+    .card-title-en {
+        font-size: 1.1rem; /* Увеличено с 1rem */
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .card-title-ru {
+        font-size: 1rem; /* Увеличено с 0.9rem */
+        color: var(--text-muted);
+        margin-bottom: 15px;
+    }
+
+    .card-hint {
+        font-size: 0.9rem; /* Увеличено с 0.8rem */
+        color: var(--text-muted);
+        opacity: 0.6;
+    }
+
+    .card-content {
+        font-size: 1.05rem; /* Увеличено с 0.95rem */
+        line-height: 1.6;
+        color: var(--text);
+    }
+
+    /* Bonus card (Learned) */
+    .bonus-card-wrapper {
+        display: flex;
+        justify-content: center;
+        position: relative;
+    }
+
+    .bonus-card {
+        width: 100%;
+        max-width: 600px;
+        height: 280px;
+    }
+
+    .star-icon {
+        font-size: 2.6rem; /* Увеличено с 2.5rem */
+        color: var(--primary);
+        margin-bottom: 15px;
+    }
+
+    /* Tooltip for Learned card */
+    .tooltip {
+        position: absolute;
+        bottom: -120px;
+        left: 50%;
+        transform: translateX(-50%) scale(0.8);
+        background: white;
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+        padding: 16px 20px;
+        max-width: 400px;
+        box-shadow: 0 8px 25px rgba(130, 0, 128, 0.3);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 100;
+    }
+
+    .tooltip::before {
+        content: '';
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 8px solid var(--primary);
+    }
+
+    .tooltip.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) scale(1);
+    }
+
+    .tooltip-text {
+        font-size: 1.05rem; /* Увеличено с 0.95rem */
+        line-height: 1.5;
+        color: var(--text);
+        text-align: center;
+    }
+
+    .tooltip-highlight {
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .cards-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .cards-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .star-title {
+            font-size: 1.6rem; /* Увеличено с 1.5rem */
+            letter-spacing: 4px;
+        }
+        
+        .flip-card {
+            height: 240px;
+        }
+        
+        .card-letter {
+            font-size: 3.1rem; /* Увеличено с 3rem */
+        }
+
+        .bonus-text {
+            font-size: 1.1rem; /* Увеличено с 1rem */
+            padding: 6px 20px;
+        }
+
+        .tooltip {
+            position: relative;
+            bottom: auto;
+            left: auto;
+            transform: none;
+            max-width: 100%;
+            margin-top: 15px;
+        }
+
+        .tooltip::before {
+            display: none;
+        }
+
+        .tooltip.show {
+            transform: none;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="star-title">S T A R</div>
+
+    <!-- Main cards row -->
+    <div class="cards-row">
+        <!-- Card S -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <div class="card-letter">S</div>
+                    <div class="card-title-en">Situation</div>
+                    <div class="card-title-ru">(Ситуация)</div>
+                    <div class="card-hint">Нажми</div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="card-content">
+                        Расскажите о ситуации, когда вам пришлось решить трудную задачу, связанную с...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card T -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <div class="card-letter">T</div>
+                    <div class="card-title-en">Target & tasks</div>
+                    <div class="card-title-ru">(Цель и задачи)</div>
+                    <div class="card-hint">Нажми</div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="card-content">
+                        Какие цели стояли перед вами в этой ситуации?
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card A -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <div class="card-letter">A</div>
+                    <div class="card-title-en">Action</div>
+                    <div class="card-title-ru">(Действие)</div>
+                    <div class="card-hint">Нажми</div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="card-content">
+                        Что вы сделали для решения проблемы?
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card R -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <div class="card-letter">R</div>
+                    <div class="card-title-en">Result</div>
+                    <div class="card-title-ru">(Результат)</div>
+                    <div class="card-hint">Нажми</div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="card-content">
+                        Какой был результат?
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bonus divider -->
+    <div class="bonus-divider">
+        <span class="bonus-text">+ Бонус для руководящих должностей 👔</span>
+    </div>
+
+    <!-- Bonus card L -->
+    <div class="bonus-card-wrapper">
+        <div class="flip-card bonus-card" id="learnedCard" onclick="toggleLearnedCard()">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">
+                    <div class="star-icon">★</div>
+                    <div class="card-title-en">Learned</div>
+                    <div class="card-title-ru">(Выученные уроки)</div>
+                    <div class="card-hint">Нажми</div>
+                </div>
+                <div class="flip-card-back">
+                    <div class="card-content">
+                        Что удалось изменить, чтобы ситуация не повторялась? Какие выводы вы сделали?
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Tooltip -->
+        <div class="tooltip" id="learnedTooltip">
+            <div class="tooltip-text">
+                💡 При собеседовании на <span class="tooltip-highlight">руководящие позиции</span> к модели STAR часто добавляют пятый шаг — L (Learned).
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleLearnedCard() {
+        const card = document.getElementById('learnedCard');
+        const tooltip = document.getElementById('learnedTooltip');
+        
+        // Toggle flip
+        card.classList.toggle('flipped');
+        
+        // Show/hide tooltip with delay
+        setTimeout(() => {
+            tooltip.classList.toggle('show');
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
